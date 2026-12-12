@@ -14,9 +14,9 @@
 <canvas id=snow></canvas><header><a href="https://hustlelabel.ru"><b>HUSTLE</b><small>LABEL MUSIC</small></a><button id=rules>Правила акции</button></header>
 <main><article><em>✳ NEW YEAR / 2027</em><h1>Забери<br><span>подарок</span></h1><p>Выбери коробку на ёлке. Главный приз — сопровождение релиза. </p><div id=stock><strong id=qty>Проверяем остатки…</strong><div id=track><div id=fill></div></div><button id=catalog>Какие подарки можно выиграть?</button></div><div id=clock><small>ДО КОНЦА АКЦИИ</small><div id=timer></div></div><button id=go>Выбрать за меня ↗</button></article><div id=stage><canvas id=tree width=1200 height=1320></canvas></div></main>
 <footer>© HUSTLE LABEL MUSIC 2026<button id=share>Поделиться ↗</button></footer>
-<dialog id=pool><button id=dismiss aria-label="Закрыть список">×</button><em>HUSTLE / 2027</em><h2>Подарки для артистов</h2><p id=summary>Загрузка…</p><div id=items></div><p>Когда основные подарки закончатся, каждый следующий участник получит HUSTLE БАЗУ — PDF с 122 площадками для продвижения музыки.</p></dialog><dialog id=modal><button id=close aria-label="Закрыть">×</button><em>HUSTLE / 2027</em><div id=info><h2>Правила акции</h2><p>С 12 по 31 декабря 2026 года включительно по Москве. Один подарок на артиста. Нажми на коробку, чтобы увидеть случайный подарок. Укажи контакт и ссылку на музыку в течение 10 минут до истечения брони и до конца акции. Без заявки бронь снимается. Шанс зависит от числа оставшихся экземпляров. Главный приз включает дистрибуцию одного трека, обложку, радиопитчинг и три видеосниппета. Когда основные подарки закончатся, участники получат каталог HUSTLE БАЗА из 122 площадок. Скачать PDF можно сразу на странице результата. Лейбл свяжется с тобой для подтверждения.</p><p>Скидки не суммируются. Участие бесплатно.</p></div>
+<dialog id=pool><button id=dismiss aria-label="Закрыть список">×</button><em>HUSTLE / 2027</em><h2>Подарки для артистов</h2><p id=summary>Загрузка…</p><div id=items></div><p>Когда основные подарки закончатся, каждый следующий участник получит HUSTLE БАЗУ — PDF с 122 площадками для продвижения музыки.</p></dialog><dialog id=modal><button id=close aria-label="Закрыть">×</button><em>HUSTLE / 2027</em><div id=info><h2>Правила акции</h2><p>С 12 по 31 декабря 2026 года включительно по Москве. Один подарок на артиста. Нажми на коробку, чтобы увидеть случайный подарок. Укажи контакт и ссылку на ВК-сообщество артиста в течение 10 минут до истечения брони и до конца акции. Без заявки бронь снимается. Шанс зависит от числа оставшихся экземпляров. Главный приз включает дистрибуцию одного трека, обложку, радиопитчинг и три видеосниппета. Когда основные подарки закончатся, участники получат каталог HUSTLE БАЗА из 122 площадок. Скачать PDF можно сразу на странице результата. Лейбл свяжется с тобой для подтверждения.</p><p>Скидки не суммируются. Участие бесплатно.</p></div>
 <div id=result hidden><div hidden id=box></div><h2 id=win></h2><p id=ref></p><button hidden id=pdf>Скачать каталог PDF</button></div><form id=claim method=dialog><h2 id=prize></h2><p id=hold style="color:var(--lime)"></p><label>Контакт для связи<input required minlength=3 maxlength=120 pattern=".*\S.*" name="Контакт" placeholder="Telegram, VK или почта"></label>
-<label>Ссылка на музыку<input type=url maxlength=500 required pattern="https?://.+" name="Музыка" placeholder="https://…"></label>
+<label>Ссылка на ВК-сообщество артиста<input type=text inputmode=url autocomplete=url autocapitalize=none maxlength=500 required name="ВК-сообщество артиста" placeholder="https://vk.ru/artist"></label>
 <label><input required type=checkbox> Согласен на передачу контакта и ссылки лейблу через Supabase и FormSubmit для обработки заявки.</label>
 <button>Получить подарок</button><small id=error role=status></small></form></dialog>
 <script>
@@ -86,15 +86,19 @@ if($('modal').open&&$('info').hidden){show(true);$('modal').scrollTop=0;timeLeft
 finally{box.hidden=true;opening=false;tick();inventory()}}
 let sending=false
 $('claim').onsubmit=async ev=>{
-ev.preventDefault();if(sending||!offer)return;sending=true
-let f=$('claim'),contact=f[0].value.trim(),music=f[1].value.trim()
+ev.preventDefault();if(sending||!offer)return
+let f=$('claim'),contact=f[0].value.trim(),match=f[1].value.trim().match(/^(?:https?:\/\/)?(?:(?:www|m)\.)?vk\.(?:ru|com)\/([a-z0-9._-]+)\/?(?:[?#]\S*)?$/i)
+if(!match||/^(?:id\d+|wall-?\d+.*|(?:photo|video|clip|audio)-?\d+.*|im|feed|friends|away\.php|music|groups|settings|\.+)$/i.test(match[1])){
+$('error').textContent='Укажи адрес сообщества, например https://vk.ru/artist или https://vk.com/club123456.';f[1].focus();return}
+let music='https://vk.ru/'+match[1].toLowerCase()
+sending=true
 $('error').textContent='Проверяем заявку…'
 try{
 win=await rpc('draw',{ticket,contact,music,expected:offer.expected})
 try{localStorage.setItem('ny27win',JSON.stringify(win))}catch{}
 reveal();f.reset();inventory()
-if(!win.repeat)fetch('https://formsubmit.co/ajax/andreikuzmin1996@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'HUSTLE 2027 / '+win.id.slice(0,8),contact,music,gift:win.title}),keepalive:true}).catch(()=>{})
-}catch(e){$('error').textContent=({expired:'Бронь истекла. Открой коробку заново.',duplicate:'Этот контакт или ссылка уже участвовали.',invalid:'Проверь контакт и ссылку на музыку.',closed:'Приём закрыт или подарки закончились.'})[e.message]||'Не удалось проверить заявку. Попробуй ещё раз.'}finally{sending=false}}
+if(!win.repeat)fetch('https://formsubmit.co/ajax/andreikuzmin1996@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'HUSTLE 2027 / '+win.id.slice(0,8),contact,'ВК-сообщество артиста':music,gift:win.title}),keepalive:true}).catch(()=>{})
+}catch(e){$('error').textContent=({expired:'Бронь истекла. Открой коробку заново.',duplicate:'Этот контакт или ссылка уже участвовали.',invalid:'Проверь контакт и ссылку на ВК-сообщество артиста.',closed:'Приём закрыт или подарки закончились.'})[e.message]||'Не удалось проверить заявку. Попробуй ещё раз.'}finally{sending=false}}
 [[50,28],[39,46],[60,51],[26,68],[48,74],[73,69],[62,84]].forEach(([x,y],i)=>{
 let b=document.createElement('button');b.className='gift';b.style.cssText='left:'+x+'%;top:'+y+'%;rotate:'+(i%2?9:-8)+'deg';b.setAttribute('aria-label','Открыть подарок');b.innerHTML=`<svg viewBox="0 0 80 80"><defs><linearGradient id="l${i}" x2=".4" y2="1"><stop stop-color="#f6ffbe"/><stop offset=".45" stop-color="#c5ff34"/><stop offset="1" stop-color="#81ae13"/></linearGradient></defs><path d="M40 28C-6 22 24 -14 40 28C58 -14 86 22 40 28" fill="none" stroke="#dcff68" stroke-width="6"/><rect x="10" y="31" width="60" height="43" rx="5" fill="url(#l${i})"/><rect x="6" y="26" width="68" height="15" rx="4" fill="url(#l${i})"/><path stroke="#181d13" stroke-width="10" d="M40 26V74"/></svg>`;b.onclick=()=>openGift(i);$('stage').append(b)})
 $('go').onclick=()=>openGift(Math.floor(Math.random()*7));$('rules').onclick=()=>show(false);$('close').onclick=()=>$('modal').close()
