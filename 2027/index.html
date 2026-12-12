@@ -2,12 +2,20 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08090b;color:white;font:16px Arial,sans-serif;--lime:#cbff47}body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 74% 48%,#303540,transparent 46%);z-index:-2}#snow{position:fixed;inset:0;pointer-events:none;z-index:-1}header,main,footer{width:min(90%,1250px);margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid #ffffff25}b{font:italic 1000 26px/1 Arial;letter-spacing:-2px}small{display:block;font:10px monospace;letter-spacing:2px}button,input{font:inherit;border:0;border-radius:12px;padding:15px}button{cursor:pointer;background:var(--lime);font-weight:bold;color:#111}header button,footer button{background:transparent;color:#eee;border:1px solid #555;font-size:13px;border-radius:30px;padding:11px 18px}main{display:grid;grid-template-columns:48% 52%;align-items:center;min-height:calc(100svh - 176px)}article{padding-left:4%}em{font: bold 12px monospace;letter-spacing:2px;color:var(--lime)}h1{font-size:clamp(48px,6.6vw,99px);line-height:.91;letter-spacing:-.07em;margin:24px 0;text-transform:uppercase;font-weight:1000}span{background:linear-gradient(175deg,white 25%,#8d929c 60%,#fff 80%);background-clip:text;color:transparent}p{color:#c3c6cd;line-height:1.5;max-width:390px}#stage{position:relative;width:min(100%,69vh);aspect-ratio:1/1.1;margin:auto}#tree{width:100%;height:100%}.gift{position:absolute;transform:translate(-50%,-50%);width:13%;min-width:44px;aspect-ratio:1;background:none;padding:0;filter:drop-shadow(0 5px 12px #000);transition:.25s}.gift:hover,.gift:focus-visible{transform:translate(-50%,-58%) scale(1.2)}.gift svg{width:100%}#timer{font: bold 29px monospace;margin:8px 0 22px;letter-spacing:1px}footer{border-top:1px solid #ffffff25;border-bottom:none;color:#aaa;font-size:13px}dialog{background:#16181d;color:white;border:1px solid #484b50;border-radius:22px;padding:30px;width:min(420px,94%)}dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}h2{font-size:32px;letter-spacing:-1px;margin:18px 0}input:not([type=checkbox]),form button{width:100%;margin:7px 0 12px}input{background:#282b31;color:white}label,dialog p{font-size:14px}#close{float:right;padding:4px 10px;background:#333;color:white}a{color:inherit;text-decoration:none}form small{letter-spacing:0;font:12px Arial;color:#aaa}#go{padding:17px 30px}
 @media(max-width:760px){header,footer{padding:12px 0}main{display:flex;flex-direction:column;text-align:center;justify-content:center;padding:18px 0}article{display:contents}h1{font-size:clamp(36px,10.6vw,62px);margin:12px 0 6px}p{font-size:14px;margin:6px auto}#stage{width:min(100%,45svh);order:1}#clock{order:2}#timer{margin:4px;font-size:22px}#go{order:3;margin-top:8px}body:before{background:radial-gradient(ellipse at center,#282d36,transparent 65%)}footer{font-size:11px}dialog{text-align:left}}
-#prize{font-size:clamp(21px,5vw,28px);line-height:1.12}#hold{margin:8px 0 15px}dialog{overflow:auto}</style>
+#prize{font-size:clamp(21px,5vw,28px);line-height:1.12}#hold{margin:8px 0 15px}dialog{overflow:auto}#stock{max-width:380px;margin:18px 0 22px;width:100%}#stock strong{font-size:20px;color:var(--lime)}#stock button{background:none;color:white;text-decoration:underline;text-underline-offset:4px;padding:10px 0 0;font-size:14px}
+#track{height:5px;border-radius:6px;overflow:hidden;background:#ffffff25;margin-top:9px}#fill{height:100%;width:0;background:var(--lime);transition:width .5s}
+#pool{width:min(560px,94%);max-height:86svh}#pool h2{font-size:26px;margin:20px 0}#dismiss{float:right;padding:5px 10px;background:#333;color:white}.item{display:flex;align-items:center;gap:14px;border-bottom:1px solid #ffffff20;padding:14px 0;font-size:15px;line-height:1.35}.item strong{white-space:nowrap;margin-left:auto;color:var(--lime);font-size:14px}.gold{background:linear-gradient(120deg,#463212,#211d18);color:#ffe197;border:1px solid #997236;border-radius:15px;padding:14px;flex-wrap:wrap}.gold svg{width:50px;filter:hue-rotate(-35deg)}.gold div{flex:1;min-width:140px}.gold strong{color:#ffe197}
+#box{width:72px;margin:8px auto}#box svg{overflow:visible}#box path:first-of-type,#box rect:nth-of-type(2){animation:lid .6s ease-in-out infinite alternate}#box path:last-of-type{transform:translateY(16px) scaleY(.78)}@keyframes lid{to{transform:translateY(-13px) rotate(-6deg)}}
+#modal:has(#claim:not([hidden])){animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.94)}}
+.spark{position:absolute;pointer-events:none;top:0;left:50%;width:6px;height:11px;animation:fly 1.15s ease-out forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(530deg);opacity:0}}
+@media(max-width:760px){#stock{margin:7px 0 0;max-width:300px}#stock strong{font-size:17px}#stage{width:min(100%,40svh)}#pool{padding:18px}#pool h2{font-size:22px}.item{font-size:14px}main{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 <canvas id=snow></canvas><header><a href="https://hustlelabel.ru"><b>HUSTLE</b><small>LABEL MUSIC</small></a><button id=rules>Правила акции</button></header>
-<main><article><em>✳ NEW YEAR / 2027</em><h1>Забери<br><span>подарок</span></h1><p>Выбери коробку на ёлке. Главный приз — сопровождение релиза. После 65 подарков выдаём HUSTLE БАЗУ.</p><div id=clock><small>ДО КОНЦА АКЦИИ</small><div id=timer></div></div><button id=go>Выбрать за меня ↗</button></article><div id=stage><canvas id=tree width=1200 height=1320></canvas></div></main>
+<main><article><em>✳ NEW YEAR / 2027</em><h1>Забери<br><span>подарок</span></h1><p>Выбери коробку на ёлке. Главный приз — сопровождение релиза. </p><div id=stock><strong id=qty>Проверяем остатки…</strong><div id=track><div id=fill></div></div><button id=catalog>Какие подарки можно выиграть?</button></div><div id=clock><small>ДО КОНЦА АКЦИИ</small><div id=timer></div></div><button id=go>Выбрать за меня ↗</button></article><div id=stage><canvas id=tree width=1200 height=1320></canvas></div></main>
 <footer>© HUSTLE LABEL MUSIC 2026<button id=share>Поделиться ↗</button></footer>
-<dialog id=modal><button id=close aria-label="Закрыть">×</button><em>HUSTLE / 2027</em><div id=info><h2>Правила акции</h2><p>С 12 по 31 декабря 2026 года включительно по Москве. Один подарок на артиста. Нажми на коробку, чтобы увидеть случайный подарок. Укажи контакт и ссылку на музыку в течение 10 минут до истечения брони и до конца акции. Без заявки бронь снимается. Шанс зависит от числа оставшихся экземпляров. Главный приз включает дистрибуцию одного трека, обложку, радиопитчинг и три видеосниппета. Когда основные подарки закончатся, участники получат каталог HUSTLE БАЗА из 122 площадок. Скачать PDF можно сразу на странице результата. Лейбл свяжется с тобой для подтверждения.</p><p>Скидки не суммируются. Участие бесплатно.</p></div>
-<div id=result hidden><h2 id=win></h2><p id=ref></p><button hidden id=pdf>Скачать каталог PDF</button></div><form id=claim method=dialog><h2 id=prize></h2><p id=hold style="color:var(--lime)"></p><label>Контакт для связи<input required minlength=3 maxlength=120 pattern=".*\S.*" name="Контакт" placeholder="Telegram, VK или почта"></label>
+<dialog id=pool><button id=dismiss aria-label="Закрыть список">×</button><em>HUSTLE / 2027</em><h2>Подарки для артистов</h2><p id=summary>Загрузка…</p><div id=items></div><p>Когда основные подарки закончатся, каждый следующий участник получит HUSTLE БАЗУ — PDF с 122 площадками для продвижения музыки.</p></dialog><dialog id=modal><button id=close aria-label="Закрыть">×</button><em>HUSTLE / 2027</em><div id=info><h2>Правила акции</h2><p>С 12 по 31 декабря 2026 года включительно по Москве. Один подарок на артиста. Нажми на коробку, чтобы увидеть случайный подарок. Укажи контакт и ссылку на музыку в течение 10 минут до истечения брони и до конца акции. Без заявки бронь снимается. Шанс зависит от числа оставшихся экземпляров. Главный приз включает дистрибуцию одного трека, обложку, радиопитчинг и три видеосниппета. Когда основные подарки закончатся, участники получат каталог HUSTLE БАЗА из 122 площадок. Скачать PDF можно сразу на странице результата. Лейбл свяжется с тобой для подтверждения.</p><p>Скидки не суммируются. Участие бесплатно.</p></div>
+<div id=result hidden><div hidden id=box></div><h2 id=win></h2><p id=ref></p><button hidden id=pdf>Скачать каталог PDF</button></div><form id=claim method=dialog><h2 id=prize></h2><p id=hold style="color:var(--lime)"></p><label>Контакт для связи<input required minlength=3 maxlength=120 pattern=".*\S.*" name="Контакт" placeholder="Telegram, VK или почта"></label>
 <label>Ссылка на музыку<input type=url maxlength=500 required pattern="https?://.+" name="Музыка" placeholder="https://…"></label>
 <label><input required type=checkbox> Согласен на передачу контакта и ссылки лейблу через Supabase и FormSubmit для обработки заявки.</label>
 <button>Получить подарок</button><small id=error role=status></small></form></dialog>
@@ -67,14 +75,15 @@ if(win)return reveal()
 if(opening||sending)return
 opening=true
 notice('Открываем подарок…','')
+const box=$('box');box.hidden=false;const art=icon();art.querySelector('linearGradient').id='opening';art.querySelectorAll('rect').forEach(r=>r.setAttribute('fill','url(#opening)'));box.replaceChildren(art)
 try{
 let a=await rpc('open',{ticket})
 if(a.repeat){win=a;try{localStorage.setItem('ny27win',JSON.stringify(win))}catch{};if($('modal').open)reveal();return}
-offer=a
+const first=!offer;offer=a
 $('prize').textContent=a.title;$('error').textContent=''
-if($('modal').open&&$('info').hidden){show(true);$('modal').scrollTop=0;timeLeft()}
+if($('modal').open&&$('info').hidden){show(true);$('modal').scrollTop=0;timeLeft();if(first)celebrate()}
 }catch(e){if($('modal').open)notice(e.message==='closed'?'Приём закрыт':e.message==='busy'?'Все подарки пока забронированы':'Не удалось открыть подарок','Попробуй ещё раз позже.')}
-finally{opening=false;tick()}}
+finally{box.hidden=true;opening=false;tick();inventory()}}
 let sending=false
 $('claim').onsubmit=async ev=>{
 ev.preventDefault();if(sending||!offer)return;sending=true
@@ -83,7 +92,7 @@ $('error').textContent='Проверяем заявку…'
 try{
 win=await rpc('draw',{ticket,contact,music,expected:offer.expected})
 try{localStorage.setItem('ny27win',JSON.stringify(win))}catch{}
-reveal();f.reset()
+reveal();f.reset();inventory()
 if(!win.repeat)fetch('https://formsubmit.co/ajax/andreikuzmin1996@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'HUSTLE 2027 / '+win.id.slice(0,8),contact,music,gift:win.title}),keepalive:true}).catch(()=>{})
 }catch(e){$('error').textContent=({expired:'Бронь истекла. Открой коробку заново.',duplicate:'Этот контакт или ссылка уже участвовали.',invalid:'Проверь контакт и ссылку на музыку.',closed:'Приём закрыт или подарки закончились.'})[e.message]||'Не удалось проверить заявку. Попробуй ещё раз.'}finally{sending=false}}
 [[50,28],[39,46],[60,51],[26,68],[48,74],[73,69],[62,84]].forEach(([x,y],i)=>{
@@ -92,4 +101,39 @@ $('go').onclick=()=>openGift(Math.floor(Math.random()*7));$('rules').onclick=()=
 $('share').onclick=async()=>{let text='Забери подарок от HUSTLE LABEL MUSIC 🎁 '+(location.protocol==='https:'?location.href:'https://hustlelabel.ru');try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('share').textContent='Скопировано ✓'}}catch(e){if(e.name!=='AbortError')prompt('Скопируй текст',text)}}
 let canvas=$('snow'),ctx=canvas.getContext('2d'),flakes=Array.from({length:155},()=>[Math.random(),Math.random(),Math.random()]);function draw(){canvas.width=innerWidth;canvas.height=innerHeight;for(let f of flakes){dot(ctx,f[0]*innerWidth,f[1]*innerHeight,f[2]*1.6,'#ffffff66');f[1]=(f[1]+.00035+f[2]*.0007)%1}}
 draw();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(draw,40)
+let seq=0
+function icon(){
+const svg=document.querySelector('.gift svg').cloneNode(true)
+svg.querySelector('linearGradient').id='golden'
+svg.querySelectorAll('rect').forEach(r=>r.setAttribute('fill','url(#golden)'))
+return svg}
+async function inventory(){
+let n=++seq
+try{
+const r=await api('/rest/v1/rpc/hustle_ny27_stock',{})
+if(n!==seq)return
+let total=0,left=0,held=0,rows=[]
+for(const g of r.items||[]){
+total+=g.cap;left+=g.available;held+=g.held
+const row=document.createElement('div'),label=document.createElement('div'),qty=document.createElement('strong')
+row.className=g.main?'item gold':'item'
+if(g.main)row.append(icon())
+label.textContent=g.title;qty.textContent=g.available?g.available+' из '+g.cap:g.held?'В брони':'Разобрали'
+row.append(label,qty);rows.push(row)}
+$('items').replaceChildren(...rows)
+$('qty').textContent=left?'Свободно '+left+' из '+total:held?'Остальные подарки в брони':'Осталась HUSTLE БАЗА'
+$('fill').style.width=(total?100*left/total:0)+'%'
+$('summary').textContent='Свободно '+left+' из '+total+' · В брони '+held+'. Бронь без заявки снимается через 10 минут.'
+ready=r.live;tick()
+}catch{if(n===seq){$('qty').textContent='Остатки недоступны';$('summary').textContent='Не удалось обновить остатки. Попробуй позже.'}}}
+$('catalog').onclick=()=>{$('pool').showModal();$('pool').scrollTop=0;inventory()}
+$('dismiss').onclick=()=>$('pool').close()
+inventory();setInterval(()=>{if(!document.hidden)inventory()},30000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)inventory()})
+function celebrate(){
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+for(let i=0;i<34;i++){
+const bit=document.createElement('i');bit.className='spark'
+bit.style.cssText='--x:'+Math.round(Math.random()*390-195)+'px;--y:'+Math.round(70+Math.random()*270)+'px;background:'+['#cbff47','#fff','#ffd478'][i%3]
+$('modal').append(bit);setTimeout(()=>bit.remove(),1300)}}
 </script></html>
