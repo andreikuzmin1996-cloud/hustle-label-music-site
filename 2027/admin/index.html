@@ -6,7 +6,7 @@
 <section id=login><h2>Вход в панель ёлки</h2><p>Используй учётную запись администратора лейбла в Supabase Auth.</p><form id=auth><input type=email placeholder="Электронная почта" autocomplete=username required><input type=password placeholder="Пароль" autocomplete=current-password required><button class=primary>Войти</button></form></section>
 <main hidden id=panel><h1>Новогодняя ёлка</h1><div class=row><b id=state></b><button id=toggle></button><button id=refresh>Обновить</button></div><div class=stats id=stats></div>
 <section><h2>Подарки и лимиты</h2><p>Лимит включает уже разыгранные подарки. Чтобы убрать приз из розыгрыша, установи лимит равным числу выигрышей. Каждый оставшийся экземпляр имеет одинаковый шанс. Каталог выдаётся только после основных призов. Участник может скачать PDF со страницы своего выигрыша.</p><div id=gifts></div><form class="row line" id=add><input class=grow required minlength=2 maxlength=150 placeholder="Название подарка и условия"><input type=number min=0 max=100000 required placeholder="Лимит"><button class=primary>Добавить</button></form></section>
-<section><h2>Заявки</h2><div class=row><input class=grow id=search placeholder="Контакт, музыка, подарок или номер"><select id=filter><option value="">Все статусы</option><option>Новая</option><option>В работе</option><option>Выдано</option></select></div><p id=count></p><div id=list></div></section></main>
+<section><h2>Заявки</h2><div class=row><input class=grow id=search placeholder="Контакт, сообщество ВК, подарок или номер"><select id=filter><option value="">Все статусы</option><option>Новая</option><option>В работе</option><option>Выдано</option></select></div><p id=count></p><div id=list></div></section></main>
 <script>
 const base='https://poerjmdvjiceepeuxdbv.supabase.co',apikey='sb_publishable_GimiuLpv5DmitCVSyFbzVg_DT5hkhJL'
 let token=''
@@ -37,8 +37,8 @@ rows()}
 function rows(){
 $('list').replaceChildren()
 for(let e of model.entries){let title=model.gifts.find(g=>g.id===e.gift).title
-if(($('filter').value&&$('filter').value!==e.status)||![e.contact,e.music,title,e.id].join(' ').toLowerCase().includes($('search').value.toLowerCase()))continue
-let r=el('div','','row line'),a=el('div','','grow'),link=el('a',e.music);link.href=e.music;link.target='_blank';link.rel='noopener noreferrer';a.append(el('small',new Date(e.created).toLocaleString('ru',{timeZone:'Europe/Moscow'})+' МСК · '+e.id.slice(0,8)),el('h3',e.contact),link)
+if(($('filter').value&&$('filter').value!==e.status)||![e.contact,e.music,title,e.id].join(' ').toLowerCase().includes($('search').value.toLowerCase().replace('vk.com/','vk.ru/')))continue
+let r=el('div','','row line'),a=el('div','','grow'),link=el('a',(/^https?:\/\/(?:www\.|m\.)?vk\.(com|ru)\//i.test(e.music)?'ВК · ':'')+e.music);link.href=e.music;link.target='_blank';link.rel='noopener noreferrer';a.append(el('small',new Date(e.created).toLocaleString('ru',{timeZone:'Europe/Moscow'})+' МСК · '+e.id.slice(0,8)),el('h3',e.contact),link)
 let s=$('filter').cloneNode(true);s.removeAttribute('id');s.remove(0);s.value=e.status;s.onchange=()=>run('status',{id:e.id,status:s.value});r.append(a,el('strong',title,'grow'),s);$('list').append(r)}
 $('count').textContent='Показано '+$('list').childElementCount+' из '+model.entries.length}
 $('auth').onsubmit=e=>{e.preventDefault();run('login')};$('exit').onclick=()=>location.reload();$('refresh').onclick=()=>run();$('toggle').onclick=()=>{if(model.live||confirm('Открыть приём заявок на ёлке до 31 декабря включительно?'))run('live',{live:!model.live})}
