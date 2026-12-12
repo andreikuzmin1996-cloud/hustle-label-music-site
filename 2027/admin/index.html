@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{background:#090b0d;color:#eef0f4;font:15px Arial;margin:0 auto;width:min(1140px,93%);padding:30px 0}header,.row,.stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}b{color:#cbff47;font:700 13px monospace;letter-spacing:1px}h1{font-size:clamp(32px,6vw,62px);letter-spacing:-.05em;margin:26px 0}h2{font-size:21px}section,.card{border:1px solid #303639;background:#14171a;border-radius:20px;padding:20px;margin:12px 0}.card{flex:1;min-width:135px;color:#adafb3}.card strong{display:block;color:white;font-size:32px;margin-top:8px}button,input,select{background:#262a30;color:white;padding:13px;border:1px solid #404549;border-radius:10px;font:inherit;max-width:100%}button{cursor:pointer;font-weight:bold}button.primary{color:#10140b;background:#cbff47}button:disabled{opacity:.55}input[type=number]{width:100px}#login{max-width:400px;margin:8vh auto}#login input,#login button{width:100%;margin:8px 0}p,small{color:#b4bac2;line-height:1.55}.grow{flex:1;min-width:150px;overflow-wrap:anywhere}.line{padding:14px 0;border-top:1px solid #34383d}a{color:#cbff47;overflow-wrap:anywhere}#notice{position:sticky;top:8px;background:#282c31;color:#fff;padding:12px;border-radius:10px;z-index:1}#notice:empty{display:none} @media(max-width:600px){.grow{flex-basis:100%}.card{margin:0;padding:14px}.stats{gap:7px}section{padding:14px}}
 </style>
 <header><b>HUSTLE LABEL MUSIC / 2027</b><button hidden id=exit>Выйти</button></header><div id=notice role=status></div>
-<section id=login><h2>Вход в панель ёлки</h2><p>Используй учётную запись администратора лейбла в Supabase Auth.</p><form id=auth><input type=email placeholder="Электронная почта" autocomplete=username required><input type=password placeholder="Пароль" autocomplete=current-password required><button class=primary>Войти</button></form></section>
+<section id=login><h2>Вход в панель ёлки</h2><p>Введи почту администратора. Для входа без пароля нажми «Получить ссылку на почту».</p><form id=auth><input type=email placeholder="Электронная почта" autocomplete=username required><input type=password placeholder="Пароль" autocomplete=current-password required><button class=primary>Войти по паролю</button></form><button type=button id=mail>Получить ссылку на почту</button><form hidden id=codeform><input inputmode=numeric autocomplete=one-time-code placeholder="Код из письма, если указан" required><button>Подтвердить код</button></form></section>
 <main hidden id=panel><h1>Новогодняя ёлка</h1><div class=row><b id=state></b><button id=toggle></button><button id=refresh>Обновить</button></div><div class=stats id=stats></div>
 <section><h2>Подарки и лимиты</h2><p>Лимит включает уже разыгранные подарки. Чтобы убрать приз из розыгрыша, установи лимит равным числу выигрышей. Каждый оставшийся экземпляр имеет одинаковый шанс. Каталог выдаётся только после основных призов. Участник может скачать PDF со страницы своего выигрыша.</p><div id=gifts></div><form class="row line" id=add><input class=grow required minlength=2 maxlength=150 placeholder="Название подарка и условия"><input type=number min=0 max=100000 required placeholder="Лимит"><button class=primary>Добавить</button></form></section>
 <section><h2>Заявки</h2><div class=row><input class=grow id=search placeholder="Контакт, сообщество ВК, подарок или номер"><select id=filter><option value="">Все статусы</option><option>Новая</option><option>В работе</option><option>Выдано</option></select></div><p id=count></p><div id=list></div></section></main>
@@ -24,7 +24,7 @@ if(busy)return;busy=true;$('notice').textContent='Загрузка…'
 try{
 if(op==='login'){let f=$('auth');token=(await api('/auth/v1/token?grant_type=password',{email:f[0].value.trim(),password:f[1].value})).access_token;f.reset();op='dashboard'}
 model=await rpc(op,data);$('notice').textContent='';$('login').hidden=true;$('panel').hidden=$('exit').hidden=false;render();return true
-}catch(e){$('notice').textContent=e.message==='denied'?'Доступ закрыт.':e.message==='limit'?'Лимит ниже числа выигрышей.':op==='login'?'Не удалось войти. Проверь почту и пароль.':'Запрос не выполнен. Проверь соединение, название и лимит. Если сессия истекла, войди заново.';if(model)render()}finally{busy=false}}
+}catch(e){$('notice').textContent=e.message==='denied'?'Доступ закрыт.':e.message==='limit'?'Лимит ниже числа выигрышей.':op==='login'?'Не удалось войти. Проверь данные или запроси ссылку на почту.':'Запрос не выполнен. Проверь соединение, название и лимит. Если сессия истекла, войди заново.';if(model)render()}finally{busy=false}}
 function render(){
 let {gifts,entries,live}=model,catalog=gifts.find(g=>g.fallback),sent=entries.filter(e=>e.gift===catalog?.id).length,left=gifts.filter(g=>!g.fallback).reduce((s,g)=>s+g.cap,0)-entries.length+sent,backup=(catalog?.cap||0)>sent
 $('state').textContent=!live?'ПРИЁМ ВЫКЛЮЧЕН':Date.now()>=Date.parse('2027-01-01T00:00:00+03:00')?'ЗАВЕРШЕНА':left?'ПРИЁМ ВКЛЮЧЕН':backup?'ТОЛЬКО КАТАЛОГ':'ПОДАРКИ ЗАКОНЧИЛИСЬ'
@@ -43,4 +43,30 @@ let s=$('filter').cloneNode(true);s.removeAttribute('id');s.remove(0);s.value=e.
 $('count').textContent='Показано '+$('list').childElementCount+' из '+model.entries.length}
 $('auth').onsubmit=e=>{e.preventDefault();run('login')};$('exit').onclick=()=>location.reload();$('refresh').onclick=()=>run();$('toggle').onclick=()=>{if(model.live||confirm('Открыть приём заявок на ёлке до 31 декабря включительно?'))run('live',{live:!model.live})}
 $('add').onsubmit=async e=>{e.preventDefault();let f=$('add');if(await run('gift',{title:f[0].value.trim(),cap:+f[1].value}))f.reset()};$('search').oninput=$('filter').onchange=rows
+const mail=$('mail'),note=$('notice')
+mail.onclick=async()=>{
+ const input=$('auth')[0]
+ if(!input.reportValidity())return
+ mail.disabled=true;token=''
+ try{
+ await api('/auth/v1/otp?redirect_to='+encodeURIComponent('https://hustlelabel.ru/2027/admin/'),{email:input.value.trim(),create_user:false})
+ note.textContent='Проверь почту и папку «Спам». В письме Supabase нажми «Log In». Если пришёл код, введи его ниже.'
+ $('codeform').hidden=false
+ }catch(e){note.textContent=e.message.includes('rate')?'Слишком много запросов. Попробуй позже.':'Не удалось запросить письмо. Проверь адрес и соединение.'}
+ finally{setTimeout(()=>mail.disabled=false,60000)}
+}
+$('codeform').onsubmit=async e=>{
+ e.preventDefault();const f=$('codeform');token=''
+ try{const response=await api('/auth/v1/verify',{email:$('auth')[0].value.trim(),type:'email',token:f[0].value.trim()})
+ if(!response.access_token)throw Error()
+ token=response.access_token;f.reset();await run()
+ }catch{note.textContent='Код неверный или устарел.'}}
+function readLink(){
+ const hash=new URLSearchParams(location.hash.slice(1))
+ if(!hash.has('access_token')&&!hash.has('error'))return
+ history.replaceState(null,'',location.pathname)
+ if(hash.has('error')){note.textContent='Ссылка устарела. Запроси новое письмо.';return}
+ token=hash.get('access_token');run()
+}
+readLink()
 </script></html>
